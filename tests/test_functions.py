@@ -17,3 +17,53 @@ def test_booth_by_hand():
 def test_sphere_by_hand():
     f = Sphere(dim=3)
     assert f([1, 2, 3]) == pytest.approx([14])     # one point: 1 + 4 + 9
+
+def test_known_minimum():
+    from pso import Sphere, Booth, Rastrigin
+
+    for f in [Sphere(3), Booth(), Rastrigin(4)]:
+        result = f(f.x_min)
+        assert result[0] == pytest.approx(f.f_min)
+
+def test_one_value_per_row():
+    from pso import Sphere, Booth, Rastrigin
+
+    rng = np.random.default_rng(42)
+
+    for f in [Sphere(3), Booth(), Rastrigin(4)]:
+        X = rng.uniform(f.lower, f.upper, size=(7, f.dim))
+        values = f(X)
+        assert values.shape == (7,)
+
+def test_history_never_increases():
+    """The best fitness should never increase."""
+    from pso import Swarm, Rastrigin
+
+    swarm = Swarm(Rastrigin(dim=3), seed=1)
+
+    for _ in range(50):
+        swarm.step()
+
+    assert len(swarm.history) == 51
+
+    for i in range(50):
+        assert swarm.history[i + 1] <= swarm.history[i]
+
+def test_same_seed_same_result():
+    """Same seed gives identical histories; different seed changes them."""
+    from pso import Swarm, Rastrigin
+
+    f = Rastrigin(dim=3)
+
+    swarm1 = Swarm(f, seed=1)
+    swarm2 = Swarm(f, seed=1)
+    swarm3 = Swarm(f, seed=2)
+
+    for _ in range(20):
+        swarm1.step()
+        swarm2.step()
+        swarm3.step()
+
+    assert np.array_equal(swarm1.history, swarm2.history)
+    assert not np.array_equal(swarm1.history, swarm3.history)
+
