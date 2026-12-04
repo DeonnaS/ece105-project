@@ -95,12 +95,12 @@ class Ackley(Objective):
     """
 
     def __init__(self, dim=2):
-        # COMPLETE: call Objective's __init__, as Rastrigin does (then delete the line below)
-        raise NotImplementedError("Part 3a: Ackley.__init__")
+        super().__init__(dim, -32.768, 32.768, np.zeros(dim), 0.0)
 
     def value(self, X):
-        # COMPLETE: one value per row of X, with no loop (then delete the line below)
-        raise NotImplementedError("Part 3a: Ackley.value")
+        m2 = np.mean(X**2, axis=1)
+        mc = np.mean(np.cos(2 * np.pi * X), axis=1)
+        return -20 * np.exp(-0.2 * np.sqrt(m2)) - np.exp(mc) + 20 + np.e
 
 
 class Rosenbrock(Objective):
@@ -114,9 +114,9 @@ class Rosenbrock(Objective):
     """
 
     def __init__(self, dim=2):
-        # COMPLETE: call Objective's __init__ (then delete the line below)
-        raise NotImplementedError("Part 3a: Rosenbrock.__init__")
+        super().__init__(dim, -5.0, 10.0, np.ones(dim), 0.0)
 
     def value(self, X):
-        # COMPLETE: one value per row of X, with no loop (then delete the line below)
-        raise NotImplementedError("Part 3a: Rosenbrock.value")
+        a = X[:, :-1]
+        b = X[:, 1:]
+        return np.sum(100 * (b - a**2)**2 + (1 - a)**2, axis=1)
