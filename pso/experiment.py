@@ -21,7 +21,14 @@ def run_trials(swarm_class, f, seeds, n_iter):
     and its row 0 is the history of Swarm(Sphere(2), seed=1) after .run(50).
     """
     # COMPLETE (then delete the line below)
-    raise NotImplementedError("Part 4: run_trials")
+    histories = []
+
+    for seed in seeds:
+        swarm = swarm_class(f, seed=seed)
+        swarm.run(n_iter)
+        histories.append(swarm.history)
+
+    return np.array(histories)
 
 
 def summarize(histories, f_min, tol=1e-4):
@@ -35,4 +42,11 @@ def summarize(histories, f_min, tol=1e-4):
     median 1.0, the std 1.2472..., and the success 1/3 (one gap below 0.0001).
     """
     # COMPLETE (then delete the line below)
-    raise NotImplementedError("Part 4: summarize")
+    gaps = histories[:, -1] - f_min
+
+    return {
+        "mean": float(np.mean(gaps)),
+        "median": float(np.median(gaps)),
+        "std": float(np.std(gaps)),
+        "success": float(np.mean(gaps < tol))
+    }
